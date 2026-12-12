@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 		<title>大航海時代 II — Godot</title>
 		<style>
 html, body, #canvas {
@@ -90,9 +90,39 @@ body {
 	z-index: 1;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script src="world_store.js"></script><script src="browser_lifecycle.js"></script><script src="offline.js"></script>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png?v=545e2e52" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png?v=545e2e52"/>
+<script src="world_store.js?v=545e2e52"></script><script src="browser_lifecycle.js?v=545e2e52"></script><script src="offline.js?v=545e2e52"></script>
+	
+		<link rel="shortcut icon" href="favicon.ico?v=545e2e52">
+		<link rel="manifest" href="manifest.webmanifest?v=545e2e52">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="大航海時代 II">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<style>
+/* iOS Add-to-Home-Screen owns the whole viewport (viewport-fit=cover): keep the
+   page from scrolling, rubber-banding, zooming text or raising a callout. */
+html, body {
+	overflow: hidden;
+	overscroll-behavior: none;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	position: fixed;
+	inset: 0;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+@keyframes uw2blink {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.45; }
+}
+		</style>
+			<meta name="uw2-build-id" content="545e2e527e354455efea77d517bd0a4dfcfe0fc593880b7a4484e6412f09e3d3">
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -104,14 +134,14 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="status-splash" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;height:100%;background:#000000;"><img src="splash-title.png?v=545e2e52" alt="大航海時代 II" style="max-width:85%;max-height:55%;width:auto;height:auto;image-rendering:pixelated;object-fit:contain;"><div id="uw2-loading-fs-tip" style="display:none;color:#f7d58b;font:bold 16px/1.5 sans-serif;letter-spacing:2px;animation:uw2blink 1.4s ease-in-out infinite;">加载中… 点击屏幕可进入全屏</div></div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35535040,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":36267292,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -215,6 +245,140 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	</body>
+	
+	<div id="uw2-enter-gate" style="display:none;position:fixed;inset:0;z-index:20;background:#000000;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;cursor:pointer;">
+		<img src="splash-title.png" alt="大航海時代" style="max-width:85%;max-height:42%;width:auto;height:auto;image-rendering:pixelated;object-fit:contain;">
+		<div id="uw2-enter-label" style="color:#f7d58b;font:bold 22px/1.5 sans-serif;letter-spacing:4px;animation:uw2blink 1.4s ease-in-out infinite;">点击进入游戏</div>
+		<div id="uw2-pwa-tip" style="max-width:540px;color:#b8c4d0;font:14px/1.6 sans-serif;"></div>
+	</div>
+	<script>
+(function(){
+  window.__uw2_gate_active = true;
+  window.__uw2_gate_entered = false;
+  var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var el = document.documentElement;
+  var canFullscreen = coarse && !isIOS && !!(document.fullscreenEnabled && el.requestFullscreen);
+  var canLock = !!(screen.orientation && screen.orientation.lock);
+  var listening = false;
+  function bind(){
+    if (listening) return;
+    listening = true;
+    window.addEventListener('pointerdown', attempt, {passive:true});
+    window.addEventListener('touchstart', attempt, {passive:true});
+    window.addEventListener('touchend', attempt, {passive:true});
+  }
+  function stop(){
+    if (!listening) return;
+    listening = false;
+    window.removeEventListener('pointerdown', attempt);
+    window.removeEventListener('touchstart', attempt);
+    window.removeEventListener('touchend', attempt);
+  }
+  function attempt(force){
+    var explicit = force === true;
+    if (!explicit && !coarse) return;
+    if (canFullscreen && !document.fullscreenElement) {
+      try { Promise.resolve(el.requestFullscreen({navigationUI:'hide'})).catch(function(){}); } catch(e){}
+    }
+    if (coarse && canLock) {
+      try { Promise.resolve(screen.orientation.lock('landscape')).catch(function(){}); } catch(e){}
+    }
+    if (document.fullscreenElement) stop();
+  }
+  if (coarse && (canFullscreen || canLock)) {
+    bind();
+    document.addEventListener('fullscreenchange', function(){
+      if (document.fullscreenElement) {
+        if (canLock) { try { Promise.resolve(screen.orientation.lock('landscape')).catch(function(){}); } catch(e){} }
+        stop();
+      } else bind();
+    });
+    function onResume(){
+      if (document.visibilityState === 'visible') {
+        if (canLock) { try { Promise.resolve(screen.orientation.lock('landscape')).catch(function(){}); } catch(e){} }
+        if (!document.fullscreenElement) bind();
+      }
+    }
+    document.addEventListener('visibilitychange', onResume);
+    window.addEventListener('pageshow', onResume);
+    window.addEventListener('focus', onResume);
+  }
+  var loadingTip = document.getElementById('uw2-loading-fs-tip');
+  var statusEl = document.getElementById('status');
+  function updateFsHints(){
+    var inFs = !!document.fullscreenElement;
+    if (loadingTip) loadingTip.style.display = (canFullscreen && !inFs) ? 'block' : 'none';
+    var enterLabel = document.getElementById('uw2-enter-label');
+    if (enterLabel) enterLabel.textContent = (canFullscreen && !inFs) ? '点击进入全屏游戏' : '点击进入游戏';
+  }
+  updateFsHints();
+  if (canFullscreen) {
+    document.addEventListener('fullscreenchange', updateFsHints);
+    if (statusEl) {
+      var loadingFsTap = function(){ attempt(true); };
+      statusEl.addEventListener('click', loadingFsTap);
+      statusEl.addEventListener('touchend', loadingFsTap, {passive:true});
+    }
+  }
+  var gate = document.getElementById('uw2-enter-gate');
+  var tip = document.getElementById('uw2-pwa-tip');
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (tip) {
+    if (standalone) {
+      tip.style.display = 'none';
+    } else if (isIOS) {
+      tip.textContent = '提示：点击 Safari「分享」按钮 →「添加到主屏幕」，下次可从桌面全屏离线游玩';
+    } else if (coarse) {
+      tip.textContent = '提示：点击浏览器菜单 →「添加到主屏幕 / 安装应用」，从桌面启动可离线游玩且锁屏后保持横屏全屏';
+    } else {
+      tip.textContent = '提示：点击浏览器地址栏右侧「安装」图标或菜单 →「安装大航海時代 II」，下次可从桌面离线游玩';
+    }
+  }
+  function enterGame(ev){
+    if (ev && ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    if (ev) {
+      if (ev.preventDefault) ev.preventDefault();
+      if (ev.stopPropagation) ev.stopPropagation();
+    }
+    window.__uw2_fs_tap_done = true;
+    window.__uw2_gate_entered = true;
+    attempt(true);
+    if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
+    window.removeEventListener('keydown', enterGame, true);
+  }
+  if (gate) {
+    gate.addEventListener('click', enterGame);
+    gate.addEventListener('touchend', enterGame, {passive:false});
+  }
+  var st = document.getElementById('status');
+  function showGate(){
+    updateFsHints();
+    if (gate && gate.parentNode && gate.style.display !== 'flex') {
+      gate.style.display = 'flex';
+      window.addEventListener('keydown', enterGame, true);
+    }
+  }
+  function statusGone(){
+    var cur = document.getElementById('status');
+    if (!cur) return true;
+    var cs = window.getComputedStyle(cur);
+    return cs.display === 'none' || cs.visibility === 'hidden';
+  }
+  if (statusGone()) {
+    showGate();
+  } else if (typeof MutationObserver !== 'undefined') {
+    var obs = new MutationObserver(function(){
+      if (statusGone()) {
+        obs.disconnect();
+        showGate();
+      }
+    });
+    obs.observe(document.body, {childList:true});
+    if (st) obs.observe(st, {attributes:true, attributeFilter:['style','class']});
+  }
+})();
+	</script>
+</body>
 </html>
 
